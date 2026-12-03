@@ -2,4 +2,14 @@
 
 Extensions for [pi](https://github.com/earendil-works/pi-coding-agent).
 
-Each extension lives in its own directory with its own README.
+| Extension | Description |
+|---|---|
+| [session-id-header](session-id-header/) | Add the pi session id to outgoing provider request headers |
+
+## Install
+
+```bash
+pi install git:github.com/kienxuandaoit89/my_pi_extensions
+```
+
+Each extension also has its own README with configuration details.
