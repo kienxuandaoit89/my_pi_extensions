@@ -7,6 +7,10 @@
     "pi-package"
   ],
   "license": "MIT",
+  "workspaces": [
+    "pi-session-id-header",
+    "pi-camoufox-browser"
+  ],
   "scripts": {
     "lint": "oxlint",
     "fmt": "oxfmt .",
@@ -18,7 +22,8 @@
   },
   "pi": {
     "extensions": [
-      "./pi-session-id-header/index.ts"
+      "./pi-session-id-header/index.ts",
+      "./pi-camoufox-browser/index.ts"
     ]
   }
 }
