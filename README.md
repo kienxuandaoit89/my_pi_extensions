@@ -4,7 +4,7 @@ Extensions for [pi](https://github.com/earendil-works/pi-coding-agent).
 
 | Extension | Description |
 |---|---|
-| [session-id-header](session-id-header/) | Add the pi session id to outgoing provider request headers |
+| [session-id-header](session-id-header/) [![npm version](https://img.shields.io/npm/v/@kienxuandaoit89/pi-session-id-header)](https://www.npmjs.com/package/@kienxuandaoit89/pi-session-id-header) | Add the pi session id to outgoing provider request headers |
 
 ## Install
 
@@ -19,3 +19,7 @@ pi install git:github.com/kienxuandaoit89/my_pi_extensions
 ```
 
 Each extension also has its own README with configuration details.
+
+## Publishing
+
+See [PUBLISHING.md](PUBLISHING.md).
