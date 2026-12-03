@@ -73,11 +73,15 @@ Claiming the host's OS keeps canvas and WebGL pixels real. Another OS turns on c
 ## Test
 
 ```bash
-node test/run.ts
+npm test
 ```
 
-Launches, opens example.com, reads text, evaluates, screenshots, then opens Trustpilot and waits for its challenge to clear. No model involved.
+Starts a local HTTP server, launches Camoufox, and checks help, launch, navigation, text/html, main-world evaluate, click, fill, network capture, screenshot, tabs, close and quit. No external sites; exits non-zero on the first failure.
 
 ## Also here: `mcp.mjs`
 
 A one-line MCP server over the same driver (`camoucore/mcp`), registered as the `camoufox` server in `~/.pi/agent/mcp.json`. It speaks a different surface — accessibility snapshots with `@e` refs, `type_secret`, `hand_off` — and is what `session_open`/`snapshot`/`click` refer to. It launches its own browser, separate from this extension's.
+
+## npm audit
+
+`npm audit` reports 3 high findings through `camoucore@0.6.3`: `@modelcontextprotocol/sdk@1.30.0` and `zod@3.25.76` are pinned exactly by camoucore. The fixes are SDK `1.32.0` and zod `4.x`; the audit's suggested "fix" is a downgrade to `camoucore@0.3.0`, which breaks this extension. The findings live in the MCP server/HTTP path used by `mcp.mjs`, not in the `fox` browser path. Leave them until camoucore updates.

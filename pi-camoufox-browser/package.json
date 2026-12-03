@@ -20,6 +20,9 @@
     "directory": "pi-camoufox-browser"
   },
   "type": "module",
+  "scripts": {
+    "test": "node test/run.ts"
+  },
   "dependencies": {
     "camoucore": "^0.6.3",
     "playwright-core": "~1.62.1"

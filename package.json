@@ -14,7 +14,8 @@
   "scripts": {
     "lint": "oxlint",
     "fmt": "oxfmt .",
-    "fmt:check": "oxfmt --check ."
+    "fmt:check": "oxfmt --check .",
+    "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
     "oxfmt": "^0.81.0",
