@@ -81,6 +81,14 @@ npm test
 
 Starts a local HTTP server, launches Camoufox, and checks help, launch, navigation, text/html, main-world evaluate, snapshot refs, click, fill, console, network capture, screenshot, tabs, close and quit. No external sites; exits non-zero on the first failure.
 
+## Live stealth check
+
+```bash
+npm run test:live
+```
+
+Opens Trustpilot (Cloudflare) and waits up to 30s for real content. Needs network and can fail when Cloudflare changes; not part of `npm test`. Override with `FOX_LIVE_URL` and `FOX_LIVE_TEXT`.
+
 ## Also here: `mcp.mjs`
 
 A one-line MCP server over the same driver (`camoucore/mcp`), registered as the `camoufox` server in `~/.pi/agent/mcp.json`. It speaks a different surface — accessibility snapshots with `@e` refs, `type_secret`, `hand_off` — and is what `session_open`/`snapshot`/`click` refer to. It launches its own browser, separate from this extension's.

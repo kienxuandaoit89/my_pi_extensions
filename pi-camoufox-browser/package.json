@@ -21,7 +21,8 @@
   },
   "type": "module",
   "scripts": {
-    "test": "node test/run.ts"
+    "test": "node test/run.ts",
+    "test:live": "node test/live.ts"
   },
   "dependencies": {
     "camoucore": "^0.6.3",
