@@ -6,17 +6,15 @@ Use it for sites that block the normal `browser` tool with bot detection. Everyt
 
 ## Install
 
+Not published to npm yet. Install locally:
+
 ```bash
+cd pi-camoufox-browser
+npm install
 pi install ./pi-camoufox-browser
 ```
 
-Or install the whole repo:
-
-```bash
-pi install git:github.com/kienxuandaoit89/my_pi_extensions
-```
-
-Pi installs `camoucore` and `playwright-core` from `package.json`.
+Pi does not install dependencies for local packages, so `npm install` first is required.
 
 `playwright-core` must stay below 1.63: 1.65 sends a `legacyInterceptor` field in `Browser.setDownloadOptions` that the browser's Juggler rejects, and every `newContext` fails.
 
