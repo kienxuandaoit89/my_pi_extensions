@@ -1,0 +1,37 @@
+{
+  "name": "@kienxuandaoit89/pi-camoufox-browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stealth Firefox (Camoufox) browser tool for pi",
+  "keywords": [
+    "browser",
+    "camoufox",
+    "pi-extension",
+    "pi-package"
+  ],
+  "homepage": "https://github.com/kienxuandaoit89/my_pi_extensions/tree/main/pi-camoufox-browser#readme",
+  "bugs": {
+    "url": "https://github.com/kienxuandaoit89/my_pi_extensions/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kienxuandaoit89/my_pi_extensions.git",
+    "directory": "pi-camoufox-browser"
+  },
+  "type": "module",
+  "dependencies": {
+    "camoucore": "^0.6.3",
+    "playwright-core": "~1.62.1"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

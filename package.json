@@ -18,7 +18,8 @@
   },
   "pi": {
     "extensions": [
-      "./pi-session-id-header/index.ts"
+      "./pi-session-id-header/index.ts",
+      "./pi-camoufox-browser/index.ts"
     ]
   }
 }
