@@ -1,12 +1,28 @@
 {
-  "name": "pi-session-id-header",
+  "name": "@kienxuandaoit89/pi-session-id-header",
   "version": "0.1.0",
   "description": "Add the pi session id to outgoing provider request headers",
   "type": "module",
   "keywords": [
-    "pi-package"
+    "pi-package",
+    "pi-extension",
+    "session-id"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kienxuandaoit89/my_pi_extensions.git",
+    "directory": "session-id-header"
+  },
+  "homepage": "https://github.com/kienxuandaoit89/my_pi_extensions/tree/main/session-id-header#readme",
+  "bugs": {
+    "url": "https://github.com/kienxuandaoit89/my_pi_extensions/issues"
+  },
+  "files": [
+    "index.ts",
+    "README.md",
+    "LICENSE"
+  ],
   "pi": {
     "extensions": [
       "./index.ts"
@@ -14,5 +30,8 @@
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

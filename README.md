@@ -9,6 +9,12 @@ Extensions for [pi](https://github.com/earendil-works/pi-coding-agent).
 ## Install
 
 ```bash
+pi install npm:@kienxuandaoit89/pi-session-id-header
+```
+
+Or install the whole repo:
+
+```bash
 pi install git:github.com/kienxuandaoit89/my_pi_extensions
 ```
 

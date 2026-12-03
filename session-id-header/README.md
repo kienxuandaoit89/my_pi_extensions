@@ -19,7 +19,12 @@ Whitespace around names is ignored. Unset or empty falls back to
 ## Install
 
 ```bash
-pi install ./session-id-header
+pi install npm:@kienxuandaoit89/pi-session-id-header
 ```
 
-Or copy this directory to `~/.pi/agent/extensions/session-id-header/`.
+Or from the repo, or a local copy:
+
+```bash
+pi install git:github.com/kienxuandaoit89/my_pi_extensions
+pi install ./session-id-header
+```
