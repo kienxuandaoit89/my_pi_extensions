@@ -8,6 +8,10 @@ Global rules live in `~/.pi/agent/AGENTS.md`. Only repo-specific rules here.
 - The npm package name starts with `pi-` and matches the directory: `pi-session-id-header/` -> `@kienxuandaoit89/pi-session-id-header`.
 - Register the entry point in the root `package.json` under `pi.extensions` so `pi install git:...` loads it.
 
+## Checks
+
+- Run `npm run lint` and `npm run fmt:check` before committing. `npm run fmt` rewrites files.
+
 ## Publishing
 
 - Publish from `.github/workflows/publish.yml` with OIDC trusted publishing. Never add npm tokens or secrets.

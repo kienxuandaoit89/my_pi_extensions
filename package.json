@@ -1,12 +1,21 @@
 {
   "name": "my-pi-extensions",
   "version": "0.1.0",
-  "description": "Extensions for pi coding agent",
   "private": true,
+  "description": "Extensions for pi coding agent",
   "keywords": [
     "pi-package"
   ],
   "license": "MIT",
+  "scripts": {
+    "lint": "oxlint",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check ."
+  },
+  "devDependencies": {
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0"
+  },
   "pi": {
     "extensions": [
       "./pi-session-id-header/index.ts"

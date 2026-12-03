@@ -20,6 +20,14 @@ pi install git:github.com/kienxuandaoit89/my_pi_extensions
 
 Each extension also has its own README with configuration details.
 
+## Development
+
+```bash
+npm install
+npm run lint
+npm run fmt
+```
+
 ## Publishing
 
 See [PUBLISHING.md](PUBLISHING.md).
