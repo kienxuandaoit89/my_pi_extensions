@@ -6,15 +6,14 @@ Use it for sites that block the normal `browser` tool with bot detection. Everyt
 
 ## Install
 
-Not published to npm yet. Install from the repo:
+```bash
+pi install npm:@kienxuandaoit89/pi-camoufox-browser
+```
+
+Or from the repo / a local checkout, after installing the workspace dependencies:
 
 ```bash
 pi install git:github.com/kienxuandaoit89/my_pi_extensions
-```
-
-Or from a local checkout, after installing the workspace dependencies:
-
-```bash
 npm install
 pi install ./pi-camoufox-browser
 ```

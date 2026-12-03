@@ -1,7 +1,6 @@
 {
   "name": "@kienxuandaoit89/pi-camoufox-browser",
   "version": "0.1.0",
-  "private": true,
   "description": "Stealth Firefox (Camoufox) browser tool for pi",
   "keywords": [
     "browser",
@@ -19,7 +18,17 @@
     "url": "git+https://github.com/kienxuandaoit89/my_pi_extensions.git",
     "directory": "pi-camoufox-browser"
   },
+  "files": [
+    "index.ts",
+    "src",
+    "mcp.mjs",
+    "README.md",
+    "LICENSE"
+  ],
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "test": "node test/run.ts",
     "test:live": "node test/live.ts"
