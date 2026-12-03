@@ -16,7 +16,7 @@ function page(title: string): string {
     <button id="go" onclick="document.getElementById('out').textContent='clicked'">Go</button>
     <input id="name" />
     <div id="out"></div>
-    <script>window.__fox = 7;</script>
+    <script>window.__fox = 7; console.log("fox-test");</script>
   </body>
 </html>`;
 }
@@ -84,12 +84,22 @@ try {
     assert.equal(out.value, "7");
   });
 
-  await step("click", { action: "click", selector: "#go" }, (out) => {
+  const snap = await step("snapshot", { action: "snapshot" }, (out) => {
+    assert.match(out.snapshot as string, /button "Go" @e\d+/);
+  });
+  const goRef = (snap.snapshot as string).match(/button "Go" (@e\d+)/)![1]!;
+
+  await step("click by ref", { action: "click", selector: goRef }, (out) => {
     assert.equal(out.via, "humanized");
   });
 
   await step("text after click", { action: "text", selector: "#out" }, (out) => {
     assert.equal(out.text, "clicked");
+  });
+
+  await step("console", { action: "console", filter: "fox-test" }, (out) => {
+    assert.ok((out.total as number) >= 1);
+    assert.equal((out.messages as { text: string }[])[0]?.text, "fox-test");
   });
 
   await step("fill", { action: "fill", selector: "#name", text: "hello fox" }, (out) => {
@@ -111,6 +121,9 @@ try {
   const shot = await step("screenshot", { action: "screenshot", full_page: true }, (out) => {
     assert.equal(typeof out.path, "string");
     assert.ok((out.bytes as number) > 0);
+    const image = out.image as { data: string; mimeType: string };
+    assert.equal(image.mimeType, "image/png");
+    assert.ok(image.data.length > 0);
   });
   assert.ok(existsSync(shot.path as string) && statSync(shot.path as string).size > 0);
 

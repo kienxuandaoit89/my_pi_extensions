@@ -22,12 +22,19 @@ export interface NetEntry {
   failed?: string;
 }
 
+export interface ConsoleEntry {
+  ts: number;
+  type: string;
+  text: string;
+}
+
 export interface FoxSession {
   browser: Browser;
   context: BrowserContext;
   pages: Map<string, Page>;
   ids: WeakMap<Page, string>;
   net: WeakMap<Page, NetEntry[]>;
+  console: WeakMap<Page, ConsoleEntry[]>;
   startedAt: number;
   config: FoxConfig;
 }
@@ -118,6 +125,16 @@ function attach(page: Page, s: FoxSession): Page {
     entry.ms = Date.now() - entry.ts;
     pending.delete(req);
   });
+
+  const logs: ConsoleEntry[] = [];
+  s.console.set(page, logs);
+  const pushLog = (type: string, text: string) => {
+    logs.push({ ts: Date.now(), type, text });
+    if (logs.length > 200) logs.shift();
+  };
+  page.on("console", (msg) => pushLog(msg.type(), msg.text()));
+  page.on("pageerror", (error) => pushLog("pageerror", error.message));
+
   page.setDefaultTimeout(s.config.timeoutMs);
   return page;
 }
@@ -177,6 +194,7 @@ export async function ensureSession(): Promise<FoxSession> {
         pages: new Map(),
         ids: new WeakMap(),
         net: new WeakMap(),
+        console: new WeakMap(),
         startedAt: Date.now(),
         config: cfg,
       };

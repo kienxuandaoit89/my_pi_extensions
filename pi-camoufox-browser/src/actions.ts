@@ -1,7 +1,7 @@
 /**
  * The fox action dispatcher. No pi imports: this layer is testable with node.
  */
-import { mkdirSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import type { Locator, Page } from "playwright-core";
@@ -63,8 +63,10 @@ export const ACTIONS = [
   "wait",
   "html",
   "text",
+  "snapshot",
   "evaluate",
   "network",
+  "console",
   "screenshot",
   "quit",
 ] as const;
@@ -89,9 +91,11 @@ export const HELP = [
   "  wait {selector? | url_includes? | text?, timeout_ms?}",
   "  html {selector?, max_chars?, offset?} outerHTML, or one element's",
   "  text {selector?, max_chars?, offset?} innerText, or one element's",
+  "  snapshot {selector?, max_chars?, offset?} accessibility tree with @e refs",
   "  evaluate {expression, main_world?}    JS in the page; returns the value",
   "  network {filter?, limit?}             requests seen in this tab",
-  "  screenshot {selector?, full_page?, path?} writes a PNG, returns its path",
+  "  console {filter?, limit?}             console and page errors from this tab",
+  "  screenshot {selector?, full_page?, path?} PNG path plus the image inline",
   "  quit                                  close the browser",
   "",
   "selector is a Playwright selector: CSS (.item, #id), text=Sign in,",
@@ -180,9 +184,15 @@ async function viewport(page: Page): Promise<{ w: number; h: number }> {
   return JSON.parse(raw as string) as { w: number; h: number };
 }
 
+/** Accept a Playwright selector or an @e ref from snapshot. */
+function locatorFor(page: Page, selector: string): Locator {
+  if (selector.startsWith("@")) return page.locator(`aria-ref=${selector.slice(1)}`);
+  return page.locator(selector);
+}
+
 /** Resolve a selector only after its first match attaches; all() never waits. */
 async function waitAttached(page: Page, selector: string, timeout: number): Promise<Locator[]> {
-  const loc = page.locator(selector);
+  const loc = locatorFor(page, selector);
   try {
     await loc.first().waitFor({ state: "attached", timeout });
   } catch {
@@ -285,6 +295,21 @@ export async function runAction(input: FoxInput, signal?: AbortSignal): Promise<
     return { closed: ref, url };
   }
 
+  if (action === "snapshot") {
+    const target = input.selector ? locatorFor(page, input.selector) : page.locator("body");
+    const yaml = await target.ariaSnapshot({ mode: "ai", timeout });
+    const snapshot = yaml.replace(/\[ref=([^\]]+)\]/g, "@$1");
+    const out = slice(snapshot, input.max_chars, input.offset);
+    return {
+      ...(await describe(page, s)),
+      snapshot: out.text,
+      offset: out.offset,
+      total: out.total,
+      truncated: out.truncated,
+      selector: input.selector ?? "body",
+    };
+  }
+
   if (action === "click") {
     if (!input.selector) throw new Error("click needs selector");
     const via = await clickVisible(
@@ -311,7 +336,7 @@ export async function runAction(input: FoxInput, signal?: AbortSignal): Promise<
   if (action === "press") {
     if (!input.key) throw new Error("press needs key");
     if (input.selector) {
-      const target = page.locator(input.selector).first();
+      const target = locatorFor(page, input.selector).first();
       await target.waitFor({ state: "attached", timeout });
       await target.press(input.key, { timeout });
     } else await page.keyboard.press(input.key);
@@ -321,7 +346,7 @@ export async function runAction(input: FoxInput, signal?: AbortSignal): Promise<
 
   if (action === "scroll") {
     if (input.selector) {
-      const target = page.locator(input.selector).first();
+      const target = locatorFor(page, input.selector).first();
       await target.waitFor({ state: "attached", timeout });
       await target.scrollIntoViewIfNeeded({ timeout });
     }
@@ -334,7 +359,8 @@ export async function runAction(input: FoxInput, signal?: AbortSignal): Promise<
   }
 
   if (action === "wait") {
-    if (input.selector) await page.waitForSelector(input.selector, { timeout, state: "visible" });
+    if (input.selector)
+      await locatorFor(page, input.selector).first().waitFor({ timeout, state: "visible" });
     else if (input.url_includes) {
       const needle = input.url_includes;
       await page.waitForURL((url) => url.href.includes(needle), { timeout });
@@ -396,11 +422,26 @@ export async function runAction(input: FoxInput, signal?: AbortSignal): Promise<
     };
   }
 
+  if (action === "console") {
+    const entries = s.console.get(page) ?? [];
+    const needle = input.filter?.toLowerCase();
+    const matched = needle
+      ? entries.filter((e) => e.text.toLowerCase().includes(needle) || e.type.includes(needle))
+      : entries;
+    const limit = Math.max(1, Math.min(200, Math.floor(input.limit ?? 40)));
+    return {
+      ...(await describe(page, s)),
+      total: entries.length,
+      shown: Math.min(limit, matched.length),
+      messages: matched.slice(-limit),
+    };
+  }
+
   if (action === "screenshot") {
     mkdirSync(SCREENSHOT_DIR, { recursive: true });
     const file = input.path || join(SCREENSHOT_DIR, `fox-${Date.now()}.png`);
     if (input.selector) {
-      const target = page.locator(input.selector).first();
+      const target = locatorFor(page, input.selector).first();
       await target.waitFor({ state: "attached", timeout });
       await target.screenshot({ path: file, timeout });
     } else await page.screenshot({ path: file, fullPage: Boolean(input.full_page), timeout });
@@ -409,7 +450,7 @@ export async function runAction(input: FoxInput, signal?: AbortSignal): Promise<
       path: file,
       bytes: statSync(file).size,
       full_page: Boolean(input.full_page),
-      note: "read the path to see the image",
+      image: { data: readFileSync(file).toString("base64"), mimeType: "image/png" },
     };
   }
 

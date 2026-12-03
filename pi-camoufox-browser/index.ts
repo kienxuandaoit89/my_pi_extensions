@@ -20,7 +20,7 @@ const Params = Type.Object(
     selector: Type.Optional(
       Type.String({
         description:
-          'Playwright selector: CSS, text=Sign in, role=button[name="Send"], xpath=//a[1]',
+          'Playwright selector: CSS, text=Sign in, role=button[name="Send"], xpath=//a[1], or @e3 from snapshot',
       }),
     ),
     text: Type.Optional(Type.String({ description: "Text for type/fill, or for wait" })),
@@ -59,6 +59,7 @@ export default function foxExtension(pi: ExtensionAPI): void {
     promptGuidelines: [
       "Use fox instead of browser when a page is a bot wall: title 'Verifying Connection', 'Just a moment', or a 403 that the normal browser cannot pass.",
       'Use fox with action "tabs" or "open" to get a ref_id, and pass that ref_id to later actions for the same tab.',
+      'Call fox action "snapshot" first when selectors are unknown, then pass an @eN ref as selector to click, type or wait.',
       'Use fox action "evaluate" with main_world left true to read page state; it runs in the page\'s own JS world.',
       "When fox returns a 403 with title 'Verifying Connection', call fox again with action \"text\" after a few seconds before deciding the site blocked you.",
     ],
@@ -83,11 +84,17 @@ export default function foxExtension(pi: ExtensionAPI): void {
         result = { error: message.split("\n")[0], action: input.action };
         isError = true;
       }
-      return {
-        content: [{ type: "text" as const, text: JSON.stringify(result) }],
-        details: result,
-        isError,
+      const { image, ...details } = result as Record<string, unknown> & {
+        image?: { data: string; mimeType: string };
       };
+      const content: (
+        | { type: "text"; text: string }
+        | { type: "image"; data: string; mimeType: string }
+      )[] = [{ type: "text", text: JSON.stringify(details) }];
+      if (image?.data) {
+        content.push({ type: "image", data: image.data, mimeType: image.mimeType });
+      }
+      return { content, details, isError };
     },
   });
 

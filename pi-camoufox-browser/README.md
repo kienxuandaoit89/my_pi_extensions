@@ -54,17 +54,20 @@ Claiming the host's OS keeps canvas and WebGL pixels real. Another OS turns on c
 | `scroll` | `selector?`, `delta_y?` | into view, then a wheel |
 | `wait` | `selector?`, `url_includes?`, `text?`, `timeout_ms?` | |
 | `html` / `text` | `selector?`, `max_chars?`, `offset?` | outerHTML / innerText, paged |
+| `snapshot` | `selector?`, `max_chars?`, `offset?` | accessibility tree with `@eN` refs |
 | `evaluate` | `expression`, `main_world?` | JS in the page, returns the value |
 | `network` | `filter?`, `limit?` | requests seen in this tab |
-| `screenshot` | `selector?`, `full_page?`, `path?` | PNG path under `/tmp/pi-camoufox` |
+| `console` | `filter?`, `limit?` | console messages and page errors |
+| `screenshot` | `selector?`, `full_page?`, `path?` | PNG path under `/tmp/pi-camoufox`, image inline |
 | `quit` | | closes the browser |
 
-`selector` is a Playwright selector: `.item`, `#id`, `text=Sign in`, `role=button[name="Send"]`, `xpath=//a[1]`.
+`selector` is a Playwright selector: `.item`, `#id`, `text=Sign in`, `role=button[name="Send"]`, `xpath=//a[1]` — or an `@eN` ref from `snapshot`.
 
 ### Rules that save a retry
 
 - **A challenge page answers first.** Cloudflare returns `status: 403` and title `Verifying Connection`; the real page arrives about six seconds later. Call `wait` on a selector from the real page, or `text` again, before deciding the site blocked you.
 - **Click reports `via`.** `humanized` is real input at the element's point. `force` and `js` are the escape hatches, and a failure names the overlay that covers the element: retry with `js_click: true` (a DOM click) when a widget refuses the reach check. Trustpilot's tab strip is such a widget; `js_click` scrolls the page exactly as a person's click does.
+- **Snapshot before clicking.** `snapshot` returns an accessibility tree with `@eN` refs; pass one as `selector`. Refs die on navigation, so snapshot again after `open`.
 - **Duplicated elements.** Sticky headers render the same control several times; the tool clicks the first copy that is on screen, not the first in the DOM.
 - **`evaluate` runs in the page's own world** (`main_world: true`), so it sees the page's own globals. `main_world: false` runs in the isolated world: same DOM, no page variables.
 - **No CDP.** Firefox speaks Juggler, so there is no `raw` action. Everything else `browser` does, Playwright does here.
@@ -76,7 +79,7 @@ Claiming the host's OS keeps canvas and WebGL pixels real. Another OS turns on c
 npm test
 ```
 
-Starts a local HTTP server, launches Camoufox, and checks help, launch, navigation, text/html, main-world evaluate, click, fill, network capture, screenshot, tabs, close and quit. No external sites; exits non-zero on the first failure.
+Starts a local HTTP server, launches Camoufox, and checks help, launch, navigation, text/html, main-world evaluate, snapshot refs, click, fill, console, network capture, screenshot, tabs, close and quit. No external sites; exits non-zero on the first failure.
 
 ## Also here: `mcp.mjs`
 
