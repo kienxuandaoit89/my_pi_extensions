@@ -9,7 +9,7 @@ npm cannot publish a new package name over OIDC ([npm/cli#8544]), so the first
 version must go out manually:
 
 ```bash
-cd session-id-header
+cd pi-session-id-header
 npm publish --access public --otp=<code>
 ```
 
@@ -27,13 +27,13 @@ publish. Recreate it if that happens.
 
 ## Release
 
-1. Bump `version` in `session-id-header/package.json`.
+1. Bump `version` in `pi-session-id-header/package.json`.
 2. Commit.
 3. Tag and push:
 
 ```bash
-git tag session-id-header-v0.1.1
-git push origin session-id-header-v0.1.1
+git tag pi-session-id-header-v0.1.1
+git push origin pi-session-id-header-v0.1.1
 ```
 
 The workflow verifies the tag matches the package version, then runs

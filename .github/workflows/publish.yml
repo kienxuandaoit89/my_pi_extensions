@@ -3,7 +3,7 @@ name: Publish
 on:
   push:
     tags:
-      - "session-id-header-v*"
+      - "pi-session-id-header-v*"
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: session-id-header
+        working-directory: pi-session-id-header
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -25,6 +25,6 @@ jobs:
           package-manager-cache: false
       - name: Check tag matches package version
         if: startsWith(github.ref, 'refs/tags/')
-        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME#session-id-header-}"
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME#pi-session-id-header-}"
       - run: npm install -g npm@latest
       - run: npm publish --access public

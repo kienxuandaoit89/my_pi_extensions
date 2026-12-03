@@ -9,7 +9,7 @@
   "license": "MIT",
   "pi": {
     "extensions": [
-      "./session-id-header/index.ts"
+      "./pi-session-id-header/index.ts"
     ]
   }
 }

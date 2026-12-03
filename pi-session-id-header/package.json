@@ -1,6 +1,6 @@
 {
   "name": "@kienxuandaoit89/pi-session-id-header",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Add the pi session id to outgoing provider request headers",
   "type": "module",
   "keywords": [
@@ -12,9 +12,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kienxuandaoit89/my_pi_extensions.git",
-    "directory": "session-id-header"
+    "directory": "pi-session-id-header"
   },
-  "homepage": "https://github.com/kienxuandaoit89/my_pi_extensions/tree/main/session-id-header#readme",
+  "homepage": "https://github.com/kienxuandaoit89/my_pi_extensions/tree/main/pi-session-id-header#readme",
   "bugs": {
     "url": "https://github.com/kienxuandaoit89/my_pi_extensions/issues"
   },
