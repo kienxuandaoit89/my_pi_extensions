@@ -60,6 +60,29 @@ Then `click` with `x: rect.x + 30, y: rect.y + rect.h / 2`. The checkbox sits at
 
 **Something inside an iframe.** `frames` to get the index or url substring, then pass `frame` to `click`, `type`, `text`, `html`, `snapshot` or `evaluate`. Frame clicks go through `ElementHandle.click`: the humanized `Locator.click` adds the frame origin twice and lands tens of pixels below the target, so never trust a plain `selector` click inside a frame. Frame matching by url/name/id polls for up to five seconds, because a fresh iframe is `about:blank` for a moment.
 
+**A PDF reads short.** Firefox renders PDFs with PDF.js, and `text` reads only the text layer mounted in the DOM — usually the pages in view. `total` and `truncated` describe that DOM, not the file, so `total: 3232, truncated: false` can still be the first two pages of a six-page, 10,063-character document. Read the document through the viewer's own API instead:
+
+```js
+// evaluate: every page of the PDF open in the tab
+(async () => {
+  const app = window.PDFViewerApplication;
+  if (!app) return JSON.stringify({ error: "not a PDF tab" });
+  await app.initializedPromise;
+  let all = "";
+  const pages = [];
+  for (let p = 1; p <= app.pagesCount; p++) {
+    const page = await app.pdfDocument.getPage(p);
+    const tc = await page.getTextContent();
+    const s = tc.items.map((i) => i.str).join(" ").replace(/\s+/g, " ").trim();
+    pages.push({ p, chars: s.length });
+    all += s + "\n";
+  }
+  return JSON.stringify({ pages, total: all.length, text: all });
+})()
+```
+
+`window.PDFViewerApplication` is a PDF.js global, so this only works in Firefox's viewer; Chromium has no equivalent. A scanned PDF has no text layer and `getTextContent()` returns nothing — rasterize with `pdftoppm` and OCR instead. `evaluate` returns a string, so return matches or a slice, not a 200-page book.
+
 **Reading page state.** `evaluate` runs in the page's own world (`main_world: true`), so it sees the page's globals. Return a JSON string from it and parse on your side; the result is always a string. Use `main_world: false` for the isolated world: same DOM, no page variables.
 
 **Debugging a click.** `click` with `x`+`y` returns `hit`, the element under that point (`tag#id`). If `hit` is not the element you meant, the coordinates or the scroll position are wrong — re-measure with `getBoundingClientRect` and remember it is viewport-relative, so `page.mouse` coordinates match it directly.
@@ -68,6 +91,7 @@ Then `click` with `x: rect.x + 30, y: rect.y + rect.h / 2`. The checkbox sits at
 
 - **Duplicated controls.** Sticky headers render the same button several times; the tool clicks the first copy on screen, not the first in the DOM.
 - **Covered element.** The error names the overlay. `force: true` clicks through it; `js_click: true` dispatches a DOM click and skips the reach check.
+- **`text` on a PDF is not the file.** It reads the mounted PDF.js text layer; `truncated: false` only means the DOM ended. Read `PDFViewerApplication.pdfDocument` instead, as shown above.
 - **`wait` needs one target.** `selector`, `url_includes` or `text`; a bare `wait` is an error.
 - **Timeouts.** Every action takes `timeout_ms`, default 30 s (`PI_CAMOUFOX_TIMEOUT_MS`).
 - **No CDP.** Firefox speaks Juggler: there is no `raw` action, no network interception, no `page.emulate`.
