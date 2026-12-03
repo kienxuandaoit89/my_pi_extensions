@@ -24,6 +24,14 @@ const Params = Type.Object(
       }),
     ),
     text: Type.Optional(Type.String({ description: "Text for type/fill, or for wait" })),
+    frame: Type.Optional(
+      Type.Union([Type.String(), Type.Number()], {
+        description:
+          'Scope click/type/text/html/snapshot to a frame: index or url substring from action "frames"',
+      }),
+    ),
+    x: Type.Optional(Type.Number({ description: "Viewport x for a coordinate click (with y)" })),
+    y: Type.Optional(Type.Number({ description: "Viewport y for a coordinate click (with x)" })),
     expression: Type.Optional(Type.String({ description: "JS for evaluate" })),
     key: Type.Optional(Type.String({ description: "Key or chord for press: Enter, Control+a" })),
     delta_y: Type.Optional(Type.Number({ description: "Wheel pixels for scroll" })),
@@ -57,10 +65,8 @@ export default function foxExtension(pi: ExtensionAPI): void {
     promptSnippet:
       "fox: stealth Firefox browser for sites that block the normal browser (Cloudflare, DataDome, bot walls)",
     promptGuidelines: [
-      "Use fox instead of browser when a page is a bot wall: title 'Verifying Connection', 'Just a moment', or a 403 that the normal browser cannot pass.",
-      'Use fox with action "tabs" or "open" to get a ref_id, and pass that ref_id to later actions for the same tab.',
-      'Call fox action "snapshot" first when selectors are unknown, then pass an @eN ref as selector to click, type or wait.',
-      'Use fox action "evaluate" with main_world left true to read page state; it runs in the page\'s own JS world.',
+      "Use fox instead of browser when a page is a bot wall: title 'Verifying Connection', 'Just a moment...', or a 403 that the normal browser cannot pass.",
+      "Read the fox-browser skill before driving fox through a challenge: it holds the action/field matrix plus the closed-shadow and iframe workflows.",
       "When fox returns a 403 with title 'Verifying Connection', call fox again with action \"text\" after a few seconds before deciding the site blocked you.",
     ],
     parameters: Params,

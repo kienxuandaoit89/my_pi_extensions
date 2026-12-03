@@ -26,6 +26,9 @@
     "extensions": [
       "./pi-session-id-header/index.ts",
       "./pi-camoufox-browser/index.ts"
+    ],
+    "skills": [
+      "./pi-camoufox-browser/skills"
     ]
   }
 }

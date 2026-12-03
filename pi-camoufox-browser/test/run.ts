@@ -16,7 +16,18 @@ function page(title: string): string {
     <button id="go" onclick="document.getElementById('out').textContent='clicked'">Go</button>
     <input id="name" />
     <div id="out"></div>
+    <iframe id="nested" name="nested" src="/frame"></iframe>
     <script>window.__fox = 7; console.log("fox-test");</script>
+  </body>
+</html>`;
+}
+
+function framePage(): string {
+  return `<!doctype html>
+<html>
+  <head><title>Fox Frame</title></head>
+  <body>
+    <button id="inner" onclick="parent.document.getElementById('out').textContent='inner'">Inner</button>
   </body>
 </html>`;
 }
@@ -24,7 +35,7 @@ function page(title: string): string {
 const server = createServer((req, res) => {
   const title = req.url === "/two" ? "Fox Two" : "Fox Test";
   res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-  res.end(page(title));
+  res.end(req.url === "/frame" ? framePage() : page(title));
 });
 
 await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -117,6 +128,69 @@ try {
   await step("network", { action: "network", filter: "127.0.0.1", limit: 5 }, (out) => {
     assert.ok((out.total as number) >= 1);
   });
+
+  await step("frames", { action: "frames" }, (out) => {
+    const frames = out.frames as { url: string; main: boolean }[];
+    assert.equal(frames.length, 2);
+    assert.equal(frames[0]?.main, true);
+    assert.match(frames[1]?.url ?? "", /\/frame$/);
+  });
+
+  await step(
+    "click inside frame",
+    { action: "click", frame: "/frame", selector: "#inner" },
+    (out) => {
+      assert.equal(out.via, "frame-element");
+    },
+  );
+
+  await step("text after frame click", { action: "text", selector: "#out" }, (out) => {
+    assert.equal(out.text, "inner");
+  });
+
+  const box = await step(
+    "rect of button",
+    {
+      action: "evaluate",
+      expression: "JSON.stringify(document.querySelector('#go').getBoundingClientRect())",
+    },
+    (out) => {
+      assert.match(out.value as string, /"width"/);
+    },
+  );
+  const rect = JSON.parse(box.value as string) as {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+
+  await step(
+    "click at coordinates",
+    { action: "click", x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 },
+    (out) => {
+      assert.equal(out.via, "mouse");
+      assert.equal(out.hit, "button#go");
+    },
+  );
+
+  await step("text after coordinate click", { action: "text", selector: "#out" }, (out) => {
+    assert.equal(out.text, "clicked");
+  });
+
+  await step(
+    "frame scoped text",
+    { action: "text", frame: "nested", selector: "#inner" },
+    (out) => {
+      assert.equal(out.text, "Inner");
+    },
+  );
+
+  const bad = await runAction({ action: "click", frame: "nope", selector: "#go" }).catch(
+    (error: Error) => error.message,
+  );
+  assert.match(String(bad), /no frame matched "nope"; frames: /);
+  console.log("ok   unknown frame reports the frame list");
 
   const shot = await step("screenshot", { action: "screenshot", full_page: true }, (out) => {
     assert.equal(typeof out.path, "string");
