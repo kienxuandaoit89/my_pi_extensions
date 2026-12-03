@@ -5,7 +5,7 @@ Extensions for [pi](https://github.com/earendil-works/pi-coding-agent).
 | Extension | Description |
 |---|---|
 | [pi-session-id-header](pi-session-id-header/) [![npm version](https://img.shields.io/npm/v/@kienxuandaoit89/pi-session-id-header)](https://www.npmjs.com/package/@kienxuandaoit89/pi-session-id-header) | Add the pi session id to outgoing provider request headers |
-| [pi-camoufox-browser](pi-camoufox-browser/) | Stealth Firefox (Camoufox) browser tool for sites that block the normal browser |
+| [pi-camoufox-browser](pi-camoufox-browser/) [![npm version](https://img.shields.io/npm/v/@kienxuandaoit89/pi-camoufox-browser)](https://www.npmjs.com/package/@kienxuandaoit89/pi-camoufox-browser) | Stealth Firefox (Camoufox) browser tool for sites that block the normal browser |
 
 ## Install
 
