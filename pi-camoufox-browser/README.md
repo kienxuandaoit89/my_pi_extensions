@@ -1,5 +1,9 @@
 # fox — stealth Firefox for pi
 
+[![npm version](https://img.shields.io/npm/v/@kienxuandaoit89/pi-camoufox-browser)](https://www.npmjs.com/package/@kienxuandaoit89/pi-camoufox-browser)
+[![npm downloads](https://img.shields.io/npm/dm/@kienxuandaoit89/pi-camoufox-browser)](https://www.npmjs.com/package/@kienxuandaoit89/pi-camoufox-browser)
+[![license](https://img.shields.io/npm/l/@kienxuandaoit89/pi-camoufox-browser)](LICENSE)
+
 One tool, `fox`, that drives a [Camoufox](https://github.com/daijro/camoufox) browser: a Firefox fork patched in C++ so fingerprint surfaces are spoofed before page script runs. Input goes through the launcher's `humanize` engine (myuri), so clicks, typing and scrolling move like a person.
 
 Use it for sites that block the normal `browser` tool with bot detection. Everything else — your logged-in Chrome profile — stays with `browser`.
